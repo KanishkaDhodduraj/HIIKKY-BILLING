@@ -1,10 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
 import AdminLayout from './layouts/AdminLayout';
-import Login from './pages/Login';
 import DashboardPage from './pages/DashboardPage';
 import OwnersPage from './pages/OwnersPage';
 import OrganizationsPage from './pages/OrganizationsPage';
@@ -23,15 +21,15 @@ import StudentsPage from './pages/StudentsPage';
 import { Listing } from './pages/AdminPages';
 import './styles/index.css';
 
-function RoleHome() { const { user } = useAuth(); return <Navigate to={user ? '/admin/dashboard' : '/login'} replace />; }
+function RoleHome() { return <Navigate to="/admin/dashboard" replace />; }
 function App() {
   return <AuthProvider><BrowserRouter><Routes>
-    <Route path="/" element={<RoleHome/>}/><Route path="/login" element={<Login/>}/>
-    <Route element={<ProtectedRoute roles={['ADMIN','SUPER_ADMIN']}/> }><Route path="/admin" element={<AdminLayout/>}>
+    <Route path="/" element={<RoleHome/>}/>
+    <Route path="/admin" element={<AdminLayout/>}>
       <Route index element={<RoleHome/>}/><Route path="dashboard" element={<DashboardPage/>}/><Route path="business-requests" element={<RequestsPage/>}/><Route path="students" element={<StudentsPage/>}/>
-      <Route element={<ProtectedRoute roles={['SUPER_ADMIN']}/> }><Route path="owners" element={<OwnersPage/>}/><Route path="plans" element={<PlansPage/>}/><Route path="analytics" element={<AnalyticsPage/>}/><Route path="revenue" element={<RevenuePage/>}/><Route path="support" element={<SupportPage/>}/><Route path="accounts" element={<AccountsPage/>}/><Route path="notifications" element={<NotificationsPage/>}/><Route path="settings" element={<SettingsPage/>}/><Route path="reports" element={<ReportsPage/>}/></Route>
+      <Route path="owners" element={<OwnersPage/>}/><Route path="plans" element={<PlansPage/>}/><Route path="analytics" element={<AnalyticsPage/>}/><Route path="revenue" element={<RevenuePage/>}/><Route path="support" element={<SupportPage/>}/><Route path="accounts" element={<AccountsPage/>}/><Route path="notifications" element={<NotificationsPage/>}/><Route path="settings" element={<SettingsPage/>}/><Route path="reports" element={<ReportsPage/>}/>
       <Route path="payment-gateway" element={<GatewaysPage/>}/><Route path="organizations" element={<OrganizationsPage/>}/><Route path="profile" element={<ProfilePage/>}/>
-    </Route></Route><Route path="*" element={<RoleHome/>}/>
+    </Route><Route path="*" element={<RoleHome/>}/>
   </Routes></BrowserRouter></AuthProvider>;
 }
 

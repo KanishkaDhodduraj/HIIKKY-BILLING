@@ -1,5 +1,12 @@
+import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
+
+const adminEmail = process.env.E2E_ADMIN_EMAIL || 'e2e-admin@hiikky.test';
+const adminPassword = process.env.E2E_ADMIN_PASSWORD;
+if (!adminPassword || adminPassword.length < 12) {
+  throw new Error('Set E2E_ADMIN_PASSWORD (at least 12 characters) in admin/backend/.env');
+}
 
 process.env.NODE_ENV = 'development';
 process.env.SESSION_SECRET = 'local-e2e-session-secret-for-isolated-stack';
@@ -56,7 +63,7 @@ studentEnv.port = apiPorts.student;
 studentEnv.clientOrigin = `http://${host}:${frontendPorts.student}`;
 studentEnv.sessionSecret = 'local-e2e-student-session-secret-for-isolated-stack';
 await Promise.all([connectAdmin(), connectOwner(), connectStudent()]);
-await AdminAccount.create({ email: 'e2e-admin@hiikky.test', passwordHash: await bcrypt.hash('E2EAdminPassword123!', 4), role: 'SUPER_ADMIN' });
+await AdminAccount.create({ email: adminEmail.toLowerCase(), passwordHash: await bcrypt.hash(adminPassword, 12), role: 'SUPER_ADMIN' });
 const foreignOwner = await BusinessOwner.create({ firstName: 'Foreign', lastName: 'Tenant', email: 'foreign-tenant@hiikky.test' });
 const foreignOrganization = await Organization.create({ name: 'Foreign Tenant Academy', email: 'foreign-academy@hiikky.test', ownerId: foreignOwner._id });
 await Subscriber.create({ organizationId: foreignOrganization._id, fullName: 'Foreign Student', email: 'foreign-student@hiikky.test' });
@@ -87,7 +94,7 @@ if (studentPassword && ownerPassword) {
 const adminServer = createAdminApp().listen(apiPorts.admin, () => console.log(`Admin API: http://${host}:${apiPorts.admin} (in-memory replica set)`));
 const ownerServer = createOwnerApp().listen(apiPorts.owner, () => console.log(`Owner API: http://${host}:${apiPorts.owner} (in-memory replica set)`));
 const studentServer = createStudentApp().listen(apiPorts.student, () => console.log(`Student API: http://${host}:${apiPorts.student} (in-memory replica set)`));
-console.log('E2E Admin login: e2e-admin@hiikky.test / E2EAdminPassword123!');
+console.log(`E2E Admin login: ${adminEmail.toLowerCase()} (password from E2E_ADMIN_PASSWORD).`);
 console.log('E2E isolation fixture: one active subscriber exists in a separate tenant.');
 
 async function shutdown() {
