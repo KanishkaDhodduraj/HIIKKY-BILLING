@@ -225,7 +225,7 @@ test('temporary password login is gated until password change, which rotates the
     expect((await agent.get('/api/student/profile')).body.code).toBe('PASSWORD_CHANGE_REQUIRED');
 
     const sessions = mongoose.connection.collection('student_sessions');
-    const cookieId = (response) => response.headers['set-cookie']?.find((cookie) => cookie.startsWith('hiikky.student.sid='))?.split(';')[0];
+    const cookieId = (response) => response.headers['set-cookie']?.find((cookie) => cookie.startsWith('hiikky_student_sid='))?.split(';')[0];
     const originalSessionCookie = cookieId(loginResponse);
     expect(originalSessionCookie).toBeTruthy();
     await sessions.insertOne({

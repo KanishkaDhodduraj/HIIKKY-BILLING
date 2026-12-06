@@ -44,7 +44,7 @@ export const ownerAuthController = {
   async logout(req, res, next) {
     try {
       await new Promise((resolve, reject) => req.session.destroy((error) => error ? reject(error) : resolve()));
-      res.clearCookie('hiikky.owner.sid'); res.clearCookie('hiikky.owner.csrf');
+      res.clearCookie('hiikky_owner_sid'); res.clearCookie('hiikky.owner.csrf');
       return apiResponse(res, { message: 'Logged out' });
     } catch (error) { next(error); }
   },
