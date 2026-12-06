@@ -12,6 +12,7 @@ import studentRoutes from './modules/student/student.routes.js';
 export function createApp({ sessionStore } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(cors({
     origin: env.clientOrigin,
     credentials: true,
@@ -21,13 +22,14 @@ export function createApp({ sessionStore } = {}) {
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
   app.use(session({
-    name: 'hiikky.student.sid',
+    name: 'hiikky_student_sid',
     secret: env.sessionSecret || 'development-only-secret-replace-before-use',
     resave: false,
     saveUninitialized: false,
     store: sessionStore || (env.mongoUri ? MongoStore.create({ mongoUrl: env.mongoUri, collectionName: 'student_sessions' }) : undefined),
     cookie: { httpOnly: true, sameSite: 'lax', secure: env.nodeEnv === 'production', maxAge: 8 * 60 * 60 * 1000 },
   }));
+  app.get('/healthz', (_req, res) => apiResponse(res, { data: { status: 'ok', app: 'student' } }));
   app.get('/health', (_req, res) => apiResponse(res, { data: { status: 'ok', app: 'student' } }));
   app.use('/api/student/auth', authRoutes);
   app.use('/api/student/registration', registrationRoutes);
